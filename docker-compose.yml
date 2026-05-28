@@ -1,0 +1,53 @@
+# =============================================================================
+# n8n Template docker-compose.yml
+# Place this in your Git repo as docker-compose.yml
+# Placeholders replaced by install-n8n.sh:
+#   __CONTAINER_NAME__      → n8n-{stack}
+#   __HOST_PORT__           → auto-detected port
+#   __SHARED_PG_CONTAINER__ → n8n-postgres
+#   __STACK__               → derived from --url first segment
+#   __TIMEZONE__            → Africa/Casablanca (or your config)
+# =============================================================================
+
+services:
+  __CONTAINER_NAME__:
+    image: n8nio/n8n:latest
+    container_name: __CONTAINER_NAME__
+    restart: always
+    ports:
+      - "__HOST_PORT__:5678"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PATH=/usr/bin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/local/sbin
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_DATABASE=${DB_NAME}
+      - DB_POSTGRESDB_HOST=__SHARED_PG_CONTAINER__
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_USER=${DB_USER}
+      - DB_POSTGRESDB_PASSWORD=${DB_PASSWORD}
+      - N8N_PORT=5678
+      - GENERIC_TIMEZONE=__TIMEZONE__
+      - N8N_HOST=${N8N_HOST}
+      - N8N_PROTOCOL=${N8N_PROTOCOL}
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_LOG_LEVEL=info
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - N8N_DIAGNOSTICS_ENABLED=false
+      - N8N_COMMUNITY_PACKAGES_ALLOW_TOOL_USAGE=true
+      - N8N_BASIC_AUTH_ACTIVE=true
+      - N8N_BASIC_AUTH_USER=${N8N_BASIC_AUTH_USER}
+      - N8N_BASIC_AUTH_PASSWORD=${N8N_BASIC_AUTH_PASSWORD}
+    volumes:
+      - __STACK___n8n_data:/home/node/.n8n
+    networks:
+      - n8n-shared-net
+
+volumes:
+  __STACK___n8n_data:
+
+networks:
+  n8n-shared-net:
+    external: true
+
